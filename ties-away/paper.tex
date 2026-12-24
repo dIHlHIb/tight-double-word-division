@@ -1,0 +1,319 @@
+\documentclass[12pt,a4paper]{article}
+\usepackage{amsmath,amsfonts}
+\setlength{\textwidth}{156mm}
+\setlength{\textheight}{239mm}
+\setlength{\oddsidemargin}{1.6mm}
+\setlength{\topmargin}{-10mm}
+\setlength{\headheight}{14pt}
+\setlength{\headsep}{14pt}
+\setlength{\footskip}{24pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt plus 1pt}
+\setlength{\emergencystretch}{1.5em}
+\setlength{\abovedisplayskip}{7pt}
+\setlength{\belowdisplayskip}{7pt}
+\pagestyle{myheadings}
+\raggedbottom
+\ifdefined\pdfinfoomitdate \pdfinfoomitdate=1\fi
+\ifdefined\pdfsuppressptexinfo \pdfsuppressptexinfo=15\fi
+\ifdefined\pdftrailerid \pdftrailerid{}\fi
+\newcommand{\RN}{\operatorname{RN}}
+\newcommand{\Fast}{\operatorname{FastTwoSum}}
+\newcommand{\Two}{\operatorname{TwoSum}}
+\newcommand{\Prod}{\operatorname{TwoProd}}
+\newcommand{\abs}[1]{\left|#1\right|}
+\newcommand{\done}{\unskip\nobreak\hfill$\square$}
+\newcommand{\para}[1]{\par\smallskip\textbf{#1.}\enspace}
+\newcommand{\review}[1]{\par\smallskip{\small\textbf{Authorship and review.}
+AI systems were used extensively to produce the proofs, programs and text. #1
+No human expert or journal has reviewed this work.\par}}
+\newcommand{\heading}[2]{%
+\markright{\footnotesize dIHlHIb\hfill #1\hfill}%
+{\raggedright\LARGE\bfseries #2\par}\smallskip
+{\large dIHlHIb}\hfill December 2026\par
+\smallskip\hrule\medskip}
+\newcommand{\fma}{\operatorname{FMA}}
+\newcommand{\ufp}{\operatorname{ufp}}
+\pdfinfo{/Title (A sharp bound for corrected double-word division with ties away from zero) /Author (dIHlHIb)}
+\begin{document}
+\heading{Nearest rounding with ties away}{A sharp bound for corrected double-word\\ division with ties away from zero}
+
+\textbf{Abstract.} We consider DWDivDW2 with the DWTimesFP1
+trial product. Under binary rounding to nearest with midpoint ties
+away from zero, the relative error is strictly less than $9u^2$
+for every precision $p\ge4$, where $u=2^{-p}$. The coefficient
+9 is best possible uniformly in $p$. The proof couples three
+rounding errors. The construction approaching 9 uses two consecutive midpoint
+ties and gives a final correction exactly equal to $-3u$.
+
+\section{Algorithm and scope}
+Jolde\c{s}, Muller and Popescu \cite[Algorithms 7 and 17]{jmp}
+give this division order. Their Theorem 7.1 gives $15u^2+56u^3$
+for $p\ge7$ in their setting. See also \cite{mr,bjmm,sj}.
+Here we address the specific midpoint rule above. For ties to even
+the author's note at \texttt{github.com/dIHlHIb/tight-double-word-division}
+gives the constant $17/2$. We give the full argument
+here, including the common estimates. Kairn \cite{k} uses a different
+trial product with a fused low contribution.
+
+Use zero and signed $M2^j$ with integers $M,j$, $2^{p-1}\le M<2^p$.
+Write $\RN$ for the stated rounding. Let $X=x+a$, $Y=y+b$ be
+nonzero, with four format words and $\RN(X)=x$, $\RN(Y)=y$.
+Let $\Fast(r,s)$ return $(q,\RN(s-\RN(q-r)))$ where $q=\RN(r+s)$.
+Use the following order, with a fused residual $e$ and a separate $v$.
+\begin{equation}\label{alg}
+\begin{aligned}
+ t&=\RN(x/y), \\
+ c&=\RN(yt),& e&=\RN(yt-c),& v&=\RN(bt),\\
+ (s,f)&=\Fast(c,v),& (h,l)&=\Fast(s,\RN(e+f)),\\
+ \pi&=\RN(x-h),&d&=\RN(a-l),\\
+ \delta&=\RN(\pi+d),& g&=\RN(\delta/y),\\
+ (z,w)&=\Fast(t,g),& Z&=z+w.
+\end{aligned}
+\end{equation}
+
+\para{Theorem}
+With $p\ge4$, unbounded exponents and the exact real output sum,
+\[
+                 |ZY/X-1|<9u^2 .
+\]
+The supremum of $|ZY/X-1|/u^2$ converges to 9 as $p$ increases.
+
+\review{An independent AI review re-derived this proof line by line
+and tested the bound with its own exact program at $p=4,5,6$.}
+\newpage
+\section{Product and correction estimates}
+Signs and independent power-of-two scalings let us take
+$1\le x,y<2$. Then $|a|,|b|\le u$ and $X\ge1-u/2$.
+Set $T=1$ if $x\ge y$, $T=1/2$ otherwise.
+On $[B,2B)$ for a binary power $B$ the spacing is $2Bu$.
+Rounding through magnitude $2B$ costs at most $Bu$. In particular
+\[
+ |x-yt|\le Tyu,\quad yt<2,\quad |v|\le tu<2u .
+\]
+Indeed $t\le2-2u$, and $yt\le x+yu$.
+If $T=1$, $(y-1)(t-1)\ge0$ gives $y+t\le1+yt<3$,
+so $y+t\le3-2u$ by the grid. Otherwise $y/2+t\le2$.
+Thus $|x-yt-v|\le(3-2u)u$.
+
+\para{Exact transformations}
+The product residual is exact since the discarded part of a rounded
+$2p$-bit integer product has magnitude at most $2^{p-1}$ in its
+integer units. We use the usual error-free FastTwoSum property
+\cite{bjmm} when the first input dominates. To see that the tie
+direction is immaterial, let $r>0$, $|s|\le r$, $q=\RN(r+s)$.
+If $q<r/2$ then $r+s$ is exact by Sterbenz. Otherwise $q-r$ is
+exact by the same lemma. For $q\ne r$, $q-r$ has the sign of $s$
+and magnitude at most $2|s|$ since $r$ was a rounding candidate.
+The next gap beyond $q$ in the direction of $s$ is at most twice
+$|q-r|$, so $|s|\le2|q-r|$ and the final subtraction is exact.
+Zero and $q=r$ are immediate.
+
+\para{Trial product}
+We have $1-u\le c\le2$ since $yt\ge1$ for $T=1$, and
+$yt\ge1-u$ otherwise. Thus $s+f=c+v$ exactly and
+$1-3u\le s\le2$ since $c+v<2+2u$.
+If $c+v\le2$, then $|e|,|f|\le u$. Otherwise $c=s=2$,
+$v>0$, $yt\ge2-u$ and $yt+v<2+u$, so $|e+f|\le u$.
+In all cases $|e+f|\le2u$ and its rounding costs at most $u^2$.
+
+Thus the next sum is error-free. Write $R=h+l$.
+Then $|R-x|\le(3-u)u$, $1-3u\le h\le2$ and $|l|\le u$,
+including at $h=2$ since $R<2+u$.
+Put $P=|tY-R|/u^2$. If $|v|\ge u$, then $v,yt,s$ are multiples
+of $2u^2$ and $e+f=yt+v-s$ is exact. Hence $P\le1$.
+Otherwise $|bt|<u$ and $P\le1/2+1$.
+\newpage
+\section{A joint bound}
+The subtraction $\pi=x-h$ is exact by Sterbenz and is a multiple
+of $u$ of magnitude below $4u$. Define
+\[
+ E=|d-a+l|/u^2,\quad F=|\delta-\pi-d|/u^2,\quad
+ G=|g-\delta/y|/u^2,\quad D=|\delta|/u .
+\]
+Since $|a-l|\le2u$, $E\le1$ and $|d|\le2u$.
+Also $|\pi+d|\le |x-R|+u+u^2\le4u$, hence $D\le4$,
+$F,G\le2$, and $G\le1$ if $D\le2y$. Thus $|g|\le4u\le t$,
+so $Z=t+g$. With $B=1+Ty+t$, the errors in rounding $e+f$
+and $a-l$ give
+\[
+ |\pi+d|/u\le B+2u,\qquad D\le B+4u.
+\]
+One may reduce $B$ by $1/2$ if $|a|\le u/2$.
+
+\para{Lemma}
+If $y\le x$ or $D>2y$, then $P+E+F\le4$.
+
+\textit{Proof.}
+Only $E+F>5/2$ and $|v|<u$ need attention.
+Then $E>1/2$ and $F>1$, so $|a-l|>u$ and $|\pi+d|>2u$.
+If $|d|=u$, the latter sum is exact. Hence $|d|>u$.
+The two summands must have like signs since $|\pi|\le3u$.
+Their sum is at most $4u$ in magnitude, so $|\pi|$ is $u$ or $2u$.
+As $|a|\le u$, $l$ has the sign opposite to $\pi$.
+
+In particular $yt+v$ is strictly beyond $h$ on the side away
+from $x$. Indeed $R=s+\RN(yt+v-s)$ is on that side,
+and $h-s$ is representable by Sterbenz since $|h-s|\le3u$ and
+$h,s\ge1-3u$. Monotonicity transfers the strict inequality.
+
+If $y\le x$, $|\pi|=u$ would require $x=1$ and $h<1$.
+But $x=y=1$ gives $h=1$. Thus $|\pi|=2u$.
+Since $|v|<u$, $yt$ lies more than $u$ from $x$ toward $h$,
+but less than $2u$ from $x$. Hence $c=h$ and $v$ points beyond $c$.
+For $c>1$ or $v>0$, $s=c$, giving $|yt+v-s|<u$. For $c=1$, $v<0$ we have $s\in\{1-u,1\}$ and $1-u<yt+v<1$, giving the same estimate.
+
+If $y>x$ and $D>2y$, then $2y<2+y/2+4u$, so $y<3/2$.
+Now $|\pi+d|/u\le2+y/2+2u<3$. Hence $\pi=u$, $x=1$
+and $h=1-u$. We have $yt+v<1-u$, $yt\ge1-u$ and $|v|<u$,
+so $yt<1$ and $v<0$. Thus $c,c+v\le1$ and $|e|,|f|\le u/2$.
+
+In either case $|e+f|\le u$, hence $P\le1/2+1/2$.\done
+\newpage
+\section{The uniform constant}
+Keeping the low word of the denominator explicit gives
+\[
+ ZY-X=(tY-R)+(d-a+l)+(\delta-\pi-d)+y(g-\delta/y)+bg.
+\]
+Since $|b|\le u$, it suffices to show that
+\[
+ J=P+E+F+(y+u)G+D/y < 9X.
+\]
+
+\para{If $y\le x$}
+Use the lemma and $B\le2+yt\le2+x+yu$ to obtain
+\[
+ J\le4+2y+(2+x)/y+7u\le6+3x+7u .
+\]
+For $x\ge1+4u$ this is below $9(x-u)$ since
+$6(x-1)\ge24u>16u$. For smaller $x$, either $y=1$ or $y=x$.
+In the first case $G=0$ and $J\le8$. In the second $t=1$ and
+the product returns $(y,b)$ by normalization. Thus $\pi=0$,
+$D\le2$, $G\le1$ and $J\le4+y+u+2/y<9X$.
+
+\para{If $y>x$ and $G\le1$}
+Even the separate bounds give $P+E+F\le4.5$.
+Use $B\le2+y/2$ and $y+2/y\le3$ on $[1,2]$ to obtain
+\[
+ J\le5+y+2/y+5u\le8+5u<9(1-u/2).
+\]
+
+\para{If $y>x$ and $G>1$}
+Then $D>2y$ so the lemma applies and $1+2u\le y<3/2$.
+Since $t\le x/y+u/2$ we have
+\[
+ J\le4.5+H(y)+\frac{x-1}{y^2}+\frac{4.5u}{y}+2u,
+ \qquad H(y)=2y+1/y+1/y^2.
+\]
+Convexity bounds $H$ by $4+1/9$ at the endpoints of $[1,3/2]$.
+Also $4.5u/(1+2u)+2u\le3/8$ by monotonicity at $u=1/16$.
+Consequently $J<9+(x-1)$. If $x\ge1+2u$ this is below $9(x-u)$.
+For $x=1$ and $a\ge0$ we are done as well.
+For $x=1$ and $a<0$, normalization forces $|a|\le u/2$.
+The reduction in $B$ saves $1/(2y)>1/3$ in the estimate for $J$,
+and $9-1/3<9(1-u/2)$. This proves the upper bound.\done
+\newpage
+\section{The lower construction}
+Let $N=2^p$, $S=\sqrt N$, and take $p\ge10$. Define the integers
+\[
+\begin{gathered}
+ j=2\lfloor S/16\rfloor+1,\qquad i=\lfloor N/(4j)\rfloor,\\
+ L=2j-2,\quad K=4ij-N+2i-L,\quad m=K-6j+5.
+\end{gathered}
+\]
+Take
+\[
+ x=1+2(i+j)u,\quad y=1+2ju,\quad
+ a=-u+mu^2,\quad b=u-Lu^2 .
+\]
+Here $3S/32\le j\le5S/32$ and $8S/5-1\le i\le8S/3$.
+Since $j>1$ is odd, $N-4j<4ij<N$.
+Thus $m>2i-12j+7>0$, $m<K<2i<N/2$ and $0<L<N/2$.
+Consequently the low words are representable on the $u^2$ grid
+and the inputs are normalized. Also $x+2u<2$.
+
+\para{First rounding}
+The choice $t=1+2iu$ gives $yt-x=4iju^2<u$, proving
+both that $t$ is the rounded quotient and $c=x$.
+On the $2u^2$ grid above $u$, the product
+\[
+ bt=u+(2i-L-2iL/N)u^2
+\]
+rounds to $v=u+(2i-L)u^2$, since $L$ is even and $0<2iL/N<1$.
+Hence $s=x+2u$, $e+f=Ku^2$ exactly and $h=s$, $l=Ku^2$.
+
+\para{Two midpoint decisions}
+The difference $a-l=-u-(6j-5)u^2$ rounds to
+$d=-u-(6j-4)u^2$. Now $\pi=-2u$ and $6j-4$ is 2 modulo four.
+The next tie gives $\delta=-3u-(6j-2)u^2$.
+Since
+\[
+ -\delta/(yu^2)=3N-2+4j/(N+2j),
+\]
+the quotient rounds to $g=-3u$ exactly. In units of $u^2$ the
+five terms of the identity in Section 4 are, in order,
+\[
+            -2iL/N,\qquad -1,\qquad -2,\qquad -2,\qquad -3+3Lu.
+\]
+In particular the coefficient is
+\[
+ \frac{|ZY/X-1|}{u^2}=\frac{8+2iL/N-3Lu}{x+a}.
+\]
+Since $j\sim S/8$, $i\sim2S$ and $L\sim S/4$, this tends to 9
+for both parities of $p$. Together with the strict bound this proves
+the assertion about the supremum.\done
+\newpage
+\section{Evidence and limits}
+The local command \texttt{sh reproduce.sh} runs two implementations.
+The rational implementation \texttt{check.py} verifies the construction
+from $p=10$ to $400$, with additional perturbations and scaling checks.
+Some values of $|ZY/X-1|/u^2$ are
+\begin{center}
+\begin{tabular}{r@{\qquad}l}
+\hline
+$p$ & Coefficient, rounded\\\hline
+11 & 7.9572608062\\
+16 & 8.8235086219\\
+24 & 8.9885538753\\
+53 & 8.9999995022\\\hline
+\end{tabular}
+\end{center}
+The $p=53$ input words in hexadecimal notation are
+\begin{center}
+\begin{tabular}{cll}
+\hline
+$X$ &\texttt{0x1.000000c055429p+0}&\texttt{-0x1.ffffff06f681dp-54}\\
+$Y$ &\texttt{0x1.0000000b504f3p+0}&\texttt{0x1.ffffffe95f61cp-54}\\\hline
+\end{tabular}
+\end{center}
+The C evaluation uses binary64 and explicitly repairs midpoint cases
+after checking exact residuals. A quotient of two format numbers
+cannot be a midpoint in this model. In lowest terms its odd numerator
+after removing powers of two has at most $p$ bits, while a midpoint
+needs $p+1$. All intermediate words match the rational computation.
+
+\para{Limits}
+The theorem concerns one tie rule and order only. At a given
+precision the construction gives a lower bound. The exact finite
+maximum is open here. The small tests omit arbitrarily small nonzero
+low words. The proof covers them. We assume no changes from exponent
+limits, and the proof has not been verified in a proof assistant.
+
+\begin{thebibliography}{9}
+\small\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{jmp} M. Jolde\c{s}, J.-M. Muller and V. Popescu.
+Tight and rigorous error bounds for basic building blocks of double-word
+arithmetic. \emph{ACM Trans. Math. Softw.} 44(2), 2017.
+doi:10.1145/3121432.
+\bibitem{mr} J.-M. Muller and L. Rideau. Formalization of double-word arithmetic, and
+comments on \lq\lq Tight and rigorous error bounds for basic building blocks
+of double-word arithmetic\rq\rq. \emph{ACM Trans. Math. Softw.} 48(1), 2022.
+doi:10.1145/3484514.
+\bibitem{bjmm} S. Boldo, C.-P. Jeannerod, G. Melquiond and J.-M. Muller.
+Floating-point arithmetic. \emph{Acta Numerica} 32, 203--290, 2023.
+\bibitem{sj} F. Stloukal and F. J\'ez\'equel. Lord of the Precision, the Two Floats:
+Double-Word Arithmetic for Complex Numbers. arXiv:2611.08371v1, 2026.
+\bibitem{k} Kairn. \texttt{proofs/theories/Div22.v}.
+\texttt{github.com/danielepanozzo/kairn}.
+\end{thebibliography}
+\end{document}

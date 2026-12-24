@@ -63,8 +63,8 @@ breaks will differ.
 
 ## Limits
 
-- The largest error at a fixed precision such as `p = 53` is not determined. The sharp constant for ties
-  away from zero is not determined.
+- The largest error at a fixed precision such as `p = 53` is not determined.
+- For ties away from zero the sharp uniform constant is 9. The proof is in [`ties-away`](ties-away/README.md).
 - The family is proved for large `p` without an explicit starting precision, and checked for `p = 7` to `400`.
 - The grids leave out tiny nonzero low words. The proof covers them.
 - The proof is by hand. There is no machine-checked proof of the new theorem.
