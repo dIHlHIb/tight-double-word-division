@@ -1,0 +1,485 @@
+\documentclass{note}
+\usepackage{amsmath}
+\newcommand{\RN}{\operatorname{RN}}
+\newcommand{\Fast}{\operatorname{FastTwoSum}}
+\newcommand{\Two}{\operatorname{TwoSum}}
+\newcommand{\Prod}{\operatorname{TwoProd}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\proof}{\par\noindent\emph{Proof.}\ }
+\newcommand{\qed}{\hfill\rule{5pt}{5pt}\par\vskip 4pt}
+\title{A sharp uniform error bound for the double-word divisions DWDivDW1 and DWDivDW2}
+\author{dIHlHIb}
+\date{24 December 2026. Preprint, not reviewed by a journal or by a human expert.}
+\begin{document}
+\maketitle
+\begin{abstract}
+Jolde\c{s}, Muller and Popescu bounded the relative error of their double-word
+divisions DWDivDW1 and DWDivDW2 by $15u^2+56u^3$ for binary precision $p\ge7$, where
+$u=2^{-p}$. We prove the strict bound $8.5u^2$ for every $p\ge4$.
+The inputs are normalized pairs, there is no underflow or overflow, and rounding is
+to nearest with \emph{ties to even}. The tie rule is essential: with ties away from
+zero an explicit input at $p=24$ has error above $8.978u^2$. A family of inputs shows that
+$8.5$ is the smallest constant for this algorithm that holds uniformly in $p$.
+At $p=53$ the family reaches $8.4999996\,u^2$. Other double-word division
+algorithms have other constants, and one of them has a smaller published bound. The proof is by
+hand and is not machine-checked.
+\end{abstract}
+
+\section{Known results and the question}
+A double-word number is an unevaluated sum of two floating-point numbers.
+Jolde\c{s}, Muller and Popescu \cite{jmp} analysed algorithms for such numbers.
+Their DWDivDW1 and DWDivDW2 (Algorithms 16 and 17) divide the high words, multiply the
+quotient back by the divisor and correct once. The product is their Algorithm 7,
+DWTimesFP1. Their Theorem 7.1 gives the bound $15u^2+56u^3$ for $p\ge7$. They
+question its tightness and give a binary64 example with error about
+$8.465u^2$. Muller and Rideau \cite{mr} formalized the theorems of \cite{jmp}
+in Coq, corrected some proofs and improved several bounds for products. Their Table~1 keeps
+$15u^2+56u^3$ for both divisions. So do the survey \cite[Table 5.1]{bjmm}
+and the recent work of Stloukal and J\'ez\'equel on complex double-word
+arithmetic \cite[Section 3.4]{sj}. The last paper uses DWDivDW2 in its complex division,
+remarks that the bound for division may not be optimal, and
+names tighter bounds for double-word division as future work.
+
+Bounds for the division of two double-word numbers are the following.
+\begin{center}\small
+\begin{tabular}{lll}
+\hline
+Algorithm & Bound & Source\\\hline
+DWDivDW1, DWDivDW2 & $15u^2+56u^3$, $p\ge7$ & \cite{jmp,mr}\\
+DWDivDW1, DWDivDW2 & $8.5u^2$, $p\ge4$, sharp constant & this note\\
+DWDivDW3 (reciprocal, FMA) & $9.8u^2$, $p\ge13$ in \cite{jmp}, $p\ge14$ in \cite{sj} & \cite{jmp,mr}\\
+Division with a rounded $ab+cd+e$ operator & $7.8u^2$, $p\ge13$ & \cite{hjm}\\\hline
+\end{tabular}
+\end{center}
+So $8.5$ is the smallest constant for this algorithm that holds uniformly in $p$. It is not the smallest published
+constant for a double-word division, and the table does not rank the algorithms: we know of no
+sharpness result for the last two constants, and \cite{sj} points out
+that $9.8$ was derived from a product bound that has since been improved.
+
+\paragraph{Tools that are not new.} The proof uses that a rounding error which is a tie
+under ties to even leaves a result on a coarser grid, so that the next addition is
+exact. Muller and Rideau use the same device in the proof of their Theorem 2.6
+on a product of double-word numbers. The estimate $y+t\le3-2u$ below is close to their
+Lemma 2.10. New, as far as our search shows, are the case analysis that gives the
+constant $17/2$, and the family that shows it cannot be lowered.
+
+\section{Algorithm, assumptions and theorem}
+Let $\RN$ be rounding to nearest, ties to even, in radix 2 and precision $p$,
+where $p$ counts the leading bit.
+
+\paragraph{Assumptions.} They hold for the whole note unless stated otherwise.
+\begin{enumerate}
+\item Exponents are unbounded: there is no underflow or overflow.
+\item The inputs are pairs $(x,a)$ and $(y,b)$ of floating-point numbers that are
+normalized, $\RN(x+a)=x$ and $\RN(y+b)=y$. The real numbers $X=x+a$ and $Y=y+b$ are not zero.
+\item $\Prod$ returns the rounded product and its exact error. It may use an
+FMA, as $\RN(rs-c)$ with $c=\RN(rs)$, or the splitting of Dekker. The results are equal.
+\item Every other operation is rounded separately. In particular $bt$ is
+rounded before it is added, so it is not contracted into an FMA.
+\end{enumerate}
+With $\Fast(r,s)=(h,\RN(s-\RN(h-r)))$, $h=\RN(r+s)$, DWDivDW2 is
+\begin{equation}\label{alg}
+\begin{aligned}
+ t&=\RN(x/y),\\
+ (c,e)&=\Prod(y,t),& v&=\RN(bt),\\
+ (s,f)&=\Fast(c,v),& (h,l)&=\Fast(s,\RN(f+e)),\\
+ \pi&=\RN(x-h),& d&=\RN(a-l),\\
+ \delta&=\RN(\pi+d),& g&=\RN(\delta/y),\\
+ (z,w)&=\Fast(t,g),& Z&=z+w .
+\end{aligned}
+\end{equation}
+The second and third lines are DWTimesFP1. The last equality defines a real number and
+has no rounding.
+
+\begin{theorem}\label{t:main}
+Under the assumptions above, for every $p\ge4$,
+\[ \left|\frac{ZY}{X}-1\right|<\frac{17}{2}\,u^2 . \]
+If $C_p$ is the supremum of the left side divided by $u^2$ over all inputs, then
+$C_p\to17/2$ as $p\to\infty$. So $17/2$ is the least constant that holds for
+all $p\ge4$.
+\end{theorem}
+
+The bound $15u^2+56u^3$ is stated for $p\ge7$ and the bound here for $p\ge4$.
+At one fixed $p$ the supremum may be smaller than $17/2$ (Section~\ref{s:num}).
+
+\begin{corollary}\label{c:one}
+For $p\ge4$ the theorem holds for DWDivDW1 as well, with the same $C_p$.
+\end{corollary}
+\proof DWDivDW1 has the same first three lines. It then computes
+$(\pi_1,\pi_2)=\Two(x,-h)$, $d_1=\RN(\RN(\pi_2-l)+a)$ and $\RN(\pi_1+d_1)$, and
+ends in the same way. Section~\ref{s:dep} shows that $x-h$ is a floating-point number. Hence
+$\pi_1=\pi$, $\pi_2=0$, $\RN(\pi_2-l)=-l$ and $d_1=d$, and the two
+algorithms return the same pair. This equality is known: it is lemma \texttt{DWDivWP1\_2}
+in the file \texttt{DWDivDW.v} of the Coq proofs of \cite{mr}, stated for $p\ge4$, ties to even,
+$y\ne0$ and normalized inputs, which are the conditions here.\qed
+
+\paragraph{Elementary facts.}
+On $[B,2B)$ with $B$ a power of two the floating-point numbers have spacing $2Bu$.
+Up to magnitude $2B$ a rounding error is at most $Bu$. Rounding a multiple of a power
+of two gives a multiple of the same power, since the number is either exact or
+rounded on a coarser grid. We use the classic
+error-free transformations \cite[Sections 2 and 5]{bjmm}. The error of a rounded product is a
+floating-point number, and $\Fast(r,s)$ returns two numbers with exact sum $r+s$ if
+$|r|\ge|s|$. Sterbenz's lemma says that $r-s$ is exact if $s/2\le r\le2s$.
+
+\section{The product}
+Changes of sign and scalings by powers of two commute with every operation in
+\eqref{alg}: scaling $X$ by $2^i$ and $Y$ by $2^j$ scales
+$t,g,z,w$ by $2^{i-j}$ and the other words by $2^i$.
+So let $1\le x,y<2$. Then $x,y\le2-2u$, $|a|,|b|\le u$,
+and $X\ge1-u/2$ by the finer spacing below one.
+
+Set $T=1$ for $y\le x$ and $T=1/2$ otherwise. Then $x/y\in[T,2T)$,
+$|x-yt|\le Tyu$, and $|v|\le tu$ because $tu$ is a floating-point number.
+Also $yt\le x+uy<2$.
+If $T=1$, then $(y-1)(t-1)\ge0$ gives $y+t\le1+yt<3$.
+Both are multiples of $2u$, so $y+t\le3-2u$. If $T=1/2$, then $y/2+t\le2$.
+Consequently
+\begin{equation}\label{rough}
+ |x-(yt+v)|\le(Ty+t)u\le(3-2u)u.
+\end{equation}
+
+\begin{lemma}\label{l:prod}
+The pair $(h,l)$ is normalized. With $R=h+l$,
+\[
+ |R-x|\le(3-u)u,\qquad |l|\le u,\qquad |R-tY|\le\tfrac32u^2.
+\]
+\end{lemma}
+\proof
+Since $1-3u\le c\le2$ and $|v|\le2u$, the sum giving $(s,f)$ is
+error-free. Also $1-5u\le c+v\le2+2u$, hence $s\le2$: the number $2+2u$ is a
+tie and goes to the even neighbour 2. If $c+v\le2$ then $|e|,|f|\le u$. If $c+v>2$ then
+$c=2$, $v>0$ and $s=2$. In this case $yt\ge2-u$ and
+$yt+v\le x+(3-2u)u<2+u$, so $|e+f|=|yt+v-s|\le u$.
+
+In both cases $|e+f|\le2u$, so rounding this sum costs at most $u^2$.
+Moreover $s\ge\RN(1-5u)>2u$, and the next $\Fast$ is error-free.
+Thus $h=\RN(R)$, and $R$ differs from $yt+v$ by at most $u^2$.
+Equation \eqref{rough} gives the first bound. In particular
+$1/2<h\le2$ and $|l|\le u$, including when $h=2$, since $R<2+u$.
+
+If $|bt|\le u$, the error in $v$ is at most $u^2/2$, which proves the
+last bound. Otherwise $v$ is a multiple of $2u^2$. So is $yt$, since
+$y$ is a multiple of $2u$ and $t$ of $u$, and so is $s$, since $s>1/2$. Thus $e+f=yt+v-s$ is a
+multiple of $2u^2$ of magnitude at most $2u$ and is exact. The only
+error is then in $v$, at most $u^2$.\qed
+
+\section{The dependent errors}\label{s:dep}
+Since $|h-x|<4u$, Sterbenz's lemma gives $\pi=x-h$ exactly.
+It is a multiple of $u$ since $h>1/2$, and $|\pi|\le3u$. Define
+\[
+ E=\frac{|d-a+l|}{u^2},\quad F=\frac{|\delta-\pi-d|}{u^2},
+ \quad G=\frac{|g-\delta/y|}{u^2},\quad D=\frac{|\delta|}{u}.
+\]
+We have $|a-l|\le2u$, so $E\le1$, $|d|\le2u$, and
+\[
+ |\pi+d|\le |x-R|+|a|+u^2\le4u.
+\]
+It follows that $D\le4$ and $F,G\le2$, with $G\le1$ if $D/y\le2$.
+The final $\Fast$ is error-free since $|g|\le4u\le t$.
+
+\begin{lemma}\label{l:grid}
+If $|a|>u/2$ and $|bt|>u/2$ then $E+F\le2$.
+\end{lemma}
+\proof
+Both $a$ and $v$ are multiples of $u^2$, and so are $yt,c,e,s,f,h,l$. Thus $a-l$ is a
+multiple of $u^2$ and is exact
+up to magnitude $u$. Between $u$ and $2u$ the spacing is $2u^2$, so an inexact
+rounding of a multiple of $u^2$ is a tie. The even
+choice makes $d$ a multiple of $4u^2$. Then $\pi+d$ is a multiple of
+$4u^2$ of magnitude at most $4u$, so it is exact and $F=0$. Hence $E=0$
+or $F=0$.\qed
+
+Call the case of Lemma~\ref{l:grid} \emph{ordinary} and its complement \emph{small}.
+In every case $E+F\le3$, and $E+F\le2.5$ unless both $|\pi+d|>2u$ and $|d|>u$. Indeed
+$|\pi+d|\le2u$ gives $F\le1$, $|d|<u$ gives $E\le1/2$, and $|d|=u$
+makes $\pi+d$ exact. If both strict inequalities hold, then $|\pi|/u$ is 1 or 2.
+The value 0 contradicts $|d|\le2u$. The value 3 gives a sum of magnitude below $2u$ or above $4u$.
+The value 1 requires $h<1$ and so $x=1$, by the spacing on either side of one.
+The value 2 requires equal signs and so $|\pi+d|>3u$.
+
+\paragraph{The sum to be bounded.}
+Put $B=1+Ty+t$. By \eqref{rough}, with $u^2$ for each of the
+roundings of $e+f$ and $a-l$,
+\begin{equation}\label{B}
+ |\pi+d|/u\le B+2u,\qquad D\le B+4u.
+\end{equation}
+In the small case $B$ can be replaced by $1/2+Ty+t$ if $|a|\le u/2$, and by $3/2+Ty$ if
+$|bt|\le u/2$, since then $|v|\le u/2$. The exact error is
+\begin{equation}\label{five}
+ ZY-X=(tY-R)+(d-a+l)+(\delta-\pi-d)+y(g-\delta/y)+bg .
+\end{equation}
+Since $|bg|/u^2\le D/y+uG$, it suffices to show
+\[
+ J=1.5+E+F+yG+D/y+uG < 8.5\,X.
+\]
+
+\section{The upper bound}
+\subsection{Quotient of the high words at least one}\label{s:one}
+Here $T=1$ and $y\le x$. From $y+t\le1+yt\le1+x+yu$ we get $B\le2+x+yu$. In the small case the
+replacement is at most $1.5+x+yu$.
+
+\paragraph{Ordinary case, $x\ge1+4u$.} Lemma~\ref{l:grid}, $G\le2$ and \eqref{B} give
+\[
+ J\le \Phi(y)=\frac72+2y+\frac{2+x}{y}+7u .
+\]
+For fixed $x$ the function $\Phi$ is convex in $y$ on $[1,x]$, so it is at most the larger
+of its two endpoint values
+\[
+ \Phi(1)=\frac{15}2+x+7u,\qquad \Phi(x)=\frac92+2x+\frac2x+7u .
+\]
+Both are at most $5.5+3x+7u$, the first because $x\ge1$ and the second because $2/x\le1+x$.
+
+\paragraph{Small case, $x\ge1+4u$.} If $E+F\le2.5$, then in the same way
+\[
+ J\le\Phi_1(y)=4+2y+\frac{1.5+x}{y}+7u,\quad
+ \Phi_1(1)=\frac{15}2+x+7u,\quad \Phi_1(x)=5+2x+\frac{3}{2x}+7u .
+\]
+Again both endpoint values are at most $5.5+3x+7u$. If only $E+F\le3$ is known, the bound is $6+3x+7u$.
+For $x\le5/4$ the first applies, since
+$|\pi+d|/u\le1.5+x+4u\le3$ and $x>1$ exclude both exceptions found after Lemma~\ref{l:grid}.
+
+\paragraph{Conclusion for $x\ge1+4u$.} Since $X\ge x-u$ and
+\[ 8.5(x-u)-(5.5+3x+7u)=5.5(x-1)-15.5u\ge6.5u>0, \]
+the ordinary case and the small case with $x\le5/4$ are done. In the small case with $x>5/4$ we have
+$x\ge5/4+2u$, and
+\[ 8.5(x-u)-(6+3x+7u)\ge\tfrac78-4.5u>0 . \]
+
+\paragraph{The case $x<1+4u$.} Now $x$ is $1$ or $1+2u$, so $y=1$ or $y=x$. If $y=1$, then
+$t=x$, $G=0$, and $D\le1+x+4u$ because $x-yt=0$.
+Thus $J\le5.5+x+4u<8.5(x-u)$. If $y=x$, then $t=1$ and the product returns
+$(y,b)$ by normalization. So $\pi=0$, $D\le2$, $F=0$, $G\le1$
+and $J\le4.5+y+u<8.5(x-u)$.
+
+\subsection{Quotient of the high words below one}
+Here $T=1/2$ and $t\le\min(1,x/y+u/2)$. If $G\le1$ then
+$D/y\le1/2+2/y+4u$ in the ordinary case and
+$D/y\le1/2+1.5/y+4u$ in the small case. By convexity on $[1,2]$,
+$y+2/y\le3$ and $y+1.5/y\le2.75$. Hence $J\le7+5u$ or
+$J\le7.75+5u$, respectively. Both are below $8.5(1-u/2)\le8.5X$, since $9.25u<0.75$.
+
+Let $G>1$. Then $D/y>2$. In the small case $D\le1.5+y/2+4u$
+gives $y<1+8u/3$. Thus $y=1+2u$, $x=1$, and $t=1-2u$, since
+$1/y-(1-2u)=4u^2/(1+2u)<u/2$. Now $|x-yt|=4u^2$, and with this in place of $yu/2$
+we get $D\le1.5+8u\le2$, a contradiction.
+
+In the ordinary case with $G>1$, $2y<D\le2+y/2+4u$ gives
+$y<4/3+8u/3\le3/2$. Inserting $t\le x/y+u/2$ in \eqref{B} yields
+\[
+ J\le4+H(y)+(x-1)/y^2+6.5u,\qquad H(y)=2y+1/y+1/y^2 .
+\]
+By convexity $H\le4+1/9$ on $[1,3/2]$, the value at $3/2$. For $x\ge1+2u$ the margin
+$8.5(x-u)-J$ is at least $1/2-1/9+7.5(x-1)-15u>0$. For $x=1$, normalization
+and $|a|>u/2$ force $a>0$, so $X>1$. Also $2y<D\le1+y/2+1/y+4.5u$ forces $y<7/5$.
+Here $H\le4+1/20$ by its endpoint values. Thus
+$J\le8+1/20+6.5/16<8.5<8.5X$. This proves the inequality of Theorem~\ref{t:main}.\qed
+
+\section{A family approaching the bound}\label{s:fam}
+Put $N=2^p$ and
+\[
+ j=2\left(\left\lfloor\frac{\sqrt N}{4}\right\rfloor+1\right),\qquad
+ i=\left\lfloor\frac{N}{4j}\right\rfloor+1,\qquad k=i+j+1.
+\]
+Let $L$ be the least integer greater than $3N/(4i)$ with
+$L\equiv 2i-3\pmod4$. Let $d_0$ be the greatest multiple of eight
+below $10(N+2j)/(2j)-6j$. Define
+\[
+\begin{aligned}
+ m&=d_0-(4ij-N)-(L-2i)-5,\\
+ x&=1+2ku,\qquad &a&=(1-mu)u,\\
+ y&=1+2ju,         &b&=-(1-Lu)u .
+\end{aligned}
+\]
+The following statements are proved for all sufficiently large $p$, odd or even. The program
+\texttt{check.py} verifies them exactly for every $p$ from 7 to 400. They fail for $p=4,5,6$.
+
+Both $i$ and $j$ are $\sqrt N/2+O(1)$, $L$ is $3\sqrt N/2+O(1)$ and
+$d_0$ is $7\sqrt N+O(1)$. As $0<4ij-N\le4j$, $m$ is positive of order
+$\sqrt N$. Thus $x,y$ are floating-point numbers in $(1,2)$, and the low words
+are multiples of $u^2$ with magnitudes strictly between $u/2$ and $u$.
+The inputs are normalized.
+
+\paragraph{Trial quotient and product.}
+For $t_*=1+2iu$ the number $e_0=(x-yt_*)/u=2-4ij/N$ lies strictly between zero
+and one and tends to one. Hence $t=t_*$, $c=x$ and $e=-e_0u$.
+Set $v_0=-v/u$. The exact magnitude
+\[
+ -bt/u=1+(2i-L)/N-2iL/N^2
+\]
+is below one, and $2iL/N$ tends to $3/2$ from above. Thus
+$v_0=1+(2i-L-2)/N$. Since $v_0<1$ we have $s=x$ and $e+f=-u(e_0+v_0)$.
+Now $e_0+v_0$ is below two and tends to two, while $N(e_0+v_0)\equiv1\pmod4$.
+This is a tie, which goes down in magnitude by $u^2$. Consequently
+$h=x-2u$ and $l=u(2-\RN(e_0+v_0))$.
+
+\paragraph{Correction.}
+The difference $a-l$ is a positive multiple of $u^2$ below $u$ and is exact.
+Substitution gives
+\[
+ (\pi+d)/u=3-(d_0-2)/N,\qquad \delta/u=3-d_0/N .
+\]
+The first is a tie between multiples of $4/N$, and the lower one is even because $8$ divides $d_0$. Put
+$V=2j(d_0+6j)/(N+2j)$. Then
+\[
+ \frac{\delta}{yu^2}=3N-d_0-6j+V .
+\]
+The part without $V$ is divisible by four, and
+$0<10-V\le16j/(N+2j)$, so $V$ tends to ten from below. The spacing is four here, so
+$g/u^2=U$ with $U=3N-d_0-6j+8$.
+
+\paragraph{The five terms.} In the order of \eqref{five}, the terms divided by $u^2$ are exactly
+\[
+ \frac{2iL}{N}-3,\qquad 0,\qquad -2,\qquad y(8-V),\qquad -(1-Lu)\,Uu .
+\]
+They tend to $-3/2$, $0$, $-2$, $-2$ and $-3$, and $X\to1$. So the coefficients of the family tend to
+$17/2$. With the upper bound this proves $C_p\to17/2$ and completes the proof of
+Theorem~\ref{t:main}.\qed
+
+\section{The assumptions are needed}\label{s:need}
+All values in this section are computed in exact rational arithmetic by \texttt{check.py}. The words are in
+C hexadecimal notation.
+
+\paragraph{Ties away from zero.} Lemmas \ref{l:prod} and \ref{l:grid} use ties to even. If ties are
+rounded away from zero instead, the bound of Theorem~\ref{t:main} is false. Take $p=24$ and
+\begin{center}\small
+\begin{tabular}{ll}
+$x=$ \texttt{0x1.006d2p+0}, & $a=$ \texttt{-0x1.ffd99ep-25},\\
+$y=$ \texttt{0x1.000266p+0}, & $b=$ \texttt{0x1.ff6b4cp-25}.
+\end{tabular}
+\end{center}
+With ties away from zero in every operation,
+\[
+ \left|\frac{ZY}{X}-1\right|=\frac{2531532476514304}{281943648244529}\,u^2=8.978860\ldots u^2 .
+\]
+With ties to even the same input gives $4.985363\ldots u^2$. We do not know the sharp constant for
+ties away from zero.
+
+\paragraph{A different product.} DWTimesFP1 rounds $bt$, adds it to $c$, and then adds the
+error $e$. The paper \cite{jmp} has two shorter products (Algorithms 8 and 9) and mentions the second as an option
+for DWDivDW2 when an FMA is available:
+\[
+\begin{aligned}
+ \text{DWTimesFP2:}\quad (h,l)&=\Fast(c,\RN(e+\RN(bt))),\\
+ \text{DWTimesFP3:}\quad (h,l)&=\Fast(c,\RN(e+bt)).
+\end{aligned}
+\]
+With either of them the constant $17/2$ is false. In binary64 take
+$x=$ \texttt{0x1.000000712317dp+0} and $y=$ \texttt{0x1.00000016a09e8p+0}.
+\begin{center}\small
+\begin{tabular}{llll}
+\hline
+Product & Low words & Error$/u^2$ & With DWTimesFP1\\\hline
+DWTimesFP2 & $a=$ \texttt{0x1.fffff931d311ap-54} & $9.9999994$ & $5.9999995$\\
+ & $b=$ \texttt{-0x1.ffffffd2bec2cp-54} & & \\
+DWTimesFP3 & $a=$ \texttt{0x1.fffff90491d46p-54} & $8.9999995$ & $4.9999996$\\
+ & $b=$ \texttt{-0x1.ffffffffffffep-54} & & \\\hline
+\end{tabular}
+\end{center}
+So a compiler that contracts $e+bt$, or a library that uses a shorter product, is outside
+Theorem~\ref{t:main}. An FMA inside $\Prod$ is harmless.
+
+\paragraph{Exponent range.} Normal inputs do not exclude underflow of an intermediate result. In
+binary64 take $x=1$, $a=2^{-54}$, $y=1.5\cdot2^{1021}$, $b=2^{967}$. All four are normal, the pairs are
+normalized, and $t$ is normal, but $\delta/y$ rounds to zero. The error is about
+$6.0\cdot10^{15}u^2$. With unbounded exponents it is $0.47222\ldots u^2$.
+
+\section{Numerical values}\label{s:num}
+At $p=53$ the family of Section~\ref{s:fam} has
+\[
+(i,j,L,d_0,m)=(47453132,47453134,142359401,664343832,545568930)
+\]
+and the following words.
+\begin{center}\small
+\begin{tabular}{lll}
+\hline
+Pair & High & Low\\\hline
+$X$ &\texttt{0x1.0000005a8279bp+0}&\texttt{0x1.fffffdf7b475ep-54}\\
+$Y$ &\texttt{0x1.0000002d413cep+0}&\texttt{-0x1.ffffff783c497p-54}\\
+$Z$ &\texttt{0x1.0000002d413cdp+0}&\texttt{0x1.fffffc76e741cp-54}\\\hline
+\end{tabular}
+\end{center}
+The output words were computed in hardware and agree with the exact simulation. The coefficient is
+\[
+ \frac{344800955093112487801572501222978}{40564820062143002744143459754927}=8.4999996194953\ldots
+\]
+The family is not the worst case at $p=53$. A directed search in one of the reviews found
+the binary64 input
+\begin{center}\small
+\begin{tabular}{ll}
+$x=$ \texttt{0x1.0000005a83f84p+0}, & $a=$ \texttt{0x1.fffffff51282ep-54},\\
+$y=$ \texttt{0x1.0000002cbe673p+0}, & $b=$ \texttt{-0x1.ffffff79c4ca7p-54}
+\end{tabular}
+\end{center}
+with coefficient $8.4999997441\ldots$. The example after Theorem 7.1 of \cite{jmp} gives
+$8.4655752944\ldots$ with the same program.
+
+For very small $p$ the largest errors are smaller. The theorem starts at $p=4$, and $p=3$ is shown for comparison. The program \texttt{native.c} runs over all high
+words in $[1,2)$ and all admissible low words that are zero or have magnitude in $[u^2,u]$. It compares
+DWDivDW1 with DWDivDW2 on every input, and they always agree.
+\begin{center}\small
+\begin{tabular}{llll}
+\hline
+$p$ & Inputs & Largest coefficient found & Family\\\hline
+3 & 10,000 & $304/73=4.164384$ & --\\
+4 & 270,400 & $82/17=4.823529$ & --\\
+5 & 6,635,776 & $3664/657=5.576865$ & --\\
+6 & 151,782,400 & $15128/2401=6.300708$ & --\\
+7 & review & $61136/8257=7.404142$ & 6.128576\\
+11 & search & 7.928622 & 7.705473\\
+24 & search & 8.492307 & 8.490351\\
+53 & search & 8.499999744 & 8.499999619\\\hline
+\end{tabular}
+\end{center}
+The value at $p=7$ is the largest in an exhaustive run of one review over $4.3\cdot10^9$ inputs. The
+package checks the value of this input and not the exhaustion. The three last rows are the best inputs found by
+searches in the reviews, evaluated here exactly. They are not maxima.
+
+\section{A consequence for complex division}
+Stloukal and J\'ez\'equel \cite[Eq.\ (7.29) and Table 2]{sj} bound each component of a complex
+quotient by the sum of the bounds for numerator, denominator and final division, to leading order. With their Algorithms 3 and 6
+and normalized products this is $(2+5\kappa)u^2+6u^2+15u^2=(23+5\kappa)u^2$, where $\kappa$ is the condition
+number of the numerator. Theorem~\ref{t:main} replaces 15 by 8.5, which gives $(16.5+5\kappa)u^2$, that is,
+$21.5u^2$ in place of $28u^2$ at $\kappa=1$. This is a leading-order statement. It rests on their
+bounds for the other stages, and we do not claim that it is sharp.
+
+\section{Limits}
+\begin{itemize}
+\item The theorem covers one sequence of operations, in radix 2, with ties to even, normalized inputs and
+no underflow or overflow. Whether a given library or compiled program follows this sequence must be checked for
+that program.
+\item We do not determine the largest error at a fixed precision such as $p=53$. The family is
+proved for large $p$ without an explicit starting precision.
+\item We make no statement about speed or typical errors, and no claim that this algorithm is more
+accurate than DWDivDW3 or other algorithms.
+\item The proof is by hand. There is no machine-checked proof of the new theorem. The Coq proofs of
+\cite{mr} cover the older bound and the equality in Corollary~\ref{c:one}. The programs check finitely many inputs.
+\item The search for earlier work used web search, preprint servers and the papers cited here. In this work and its reviews the papers \cite{jmp}
+and \cite{mr} were consulted through author copies, the Coq source and the survey \cite{bjmm}. An unnoticed earlier proof is possible.
+\end{itemize}
+
+\paragraph{Authorship and review.} The proofs, the programs and the text were produced with heavy use of
+AI systems. Two independent AI reviews re-derived the upper bound and the family line by line and tested them with
+their own programs. The examples with ties away from zero, with other products and with underflow come from
+these reviews. No human expert and no journal has reviewed this work.
+
+\begin{thebibliography}{9}
+\bibitem{jmp} M. Jolde\c{s}, J.-M. Muller and V. Popescu.
+Tight and rigorous error bounds for basic building blocks of double-word
+arithmetic. \emph{ACM Trans. Math. Softw.} 44(2), 2017.
+doi:10.1145/3121432.
+\bibitem{mr} J.-M. Muller and L. Rideau. Formalization of double-word arithmetic, and
+comments on ``Tight and rigorous error bounds for basic building blocks
+of double-word arithmetic''. \emph{ACM Trans. Math. Softw.} 48(1), 2022.
+doi:10.1145/3484514.
+\bibitem{bjmm} S. Boldo, C.-P. Jeannerod, G. Melquiond and J.-M. Muller.
+Floating-point arithmetic. \emph{Acta Numerica} 32, 203--290, 2023.
+doi:10.1017/S0962492922000101.
+\bibitem{hjm} T. Hubrecht, C.-P. Jeannerod and J.-M. Muller. Useful applications of
+correctly-rounded operators of the form $ab+cd+e$. \emph{31st IEEE Symposium on Computer
+Arithmetic (ARITH)}, 32--39, 2024. doi:10.1109/ARITH61463.2024.00015. Section III.E.
+\bibitem{sj} F. Stloukal and F. J\'ez\'equel. Lord of the precision, the two floats:
+double-word arithmetic for complex numbers. arXiv:2611.08371v1, 5 November 2026.
+\end{thebibliography}
+\end{document}

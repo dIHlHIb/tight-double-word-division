@@ -1,0 +1,30 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "A sharp uniform error bound for the double-word divisions DWDivDW1 and DWDivDW2"
+type: software
+authors:
+  - alias: dIHlHIb
+version: 1.0.0
+date-released: 2026-12-24
+license:
+  - MIT
+  - CC-BY-4.0
+keywords:
+  - floating-point arithmetic
+  - double-word arithmetic
+  - double-double
+  - division
+  - rounding error
+references:
+  - type: article
+    title: "Tight and rigorous error bounds for basic building blocks of double-word arithmetic"
+    authors:
+      - family-names: Joldeş
+        given-names: Mioara
+      - family-names: Muller
+        given-names: Jean-Michel
+      - family-names: Popescu
+        given-names: Valentina
+    journal: "ACM Transactions on Mathematical Software"
+    year: 2017
+    doi: 10.1145/3121432
