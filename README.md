@@ -42,6 +42,28 @@ These are needed. The paper gives explicit inputs that break the bound
 | product DWTimesFP3 (contracts `e + b*t`), binary64 | 8.9999995 |
 | normal binary64 inputs with an underflow inside | about 6·10¹⁵ |
 
+## Partial Lean proof
+
+[STATUS.md](STATUS.md) maps the statements to the [Lean sources](lean). With
+Lean 4.19.0 and its bundled Std installed, run
+
+    sh check.sh
+
+The script uses a temporary directory and prints the axioms of the main results.
+It needs no downloads. Set `LEAN` to the absolute path of the executable if needed.
+
+Lean proves the **strict 8.5u² upper bound** and equality of the two algorithms
+for every p ≥ 4 in the paper's reduced coordinates, with both high words in
+[1,2). Low words may have either sign and be arbitrarily small. The sign and
+power-of-two reduction in §3 is a hand argument. Lean uses the specified exact
+residuals and checks the individual roundings, including midpoint parity.
+
+There is a checked p = 53 example. Lean does **not** prove that the family
+approaches 8.5 or that 8.5 is the least uniform coefficient. The ties-away
+paper, other product orders, exponent limits, software and hardware tests and
+complex-division consequence are outside this proof. The accompanying papers
+describe the original hand proofs and predate this addition.
+
 ## Reproduce
 
 A C11 compiler with binary64 and `fma`, and Python 3.9 or later, nothing else. The run usually takes
@@ -67,7 +89,7 @@ breaks will differ.
 - For ties away from zero the sharp uniform constant is 9. The proof is in [`ties-away`](ties-away/README.md).
 - The family is proved for large `p` without an explicit starting precision, and checked for `p = 7` to `400`.
 - The grids leave out tiny nonzero low words. The proof covers them.
-- The proof is by hand. There is no machine-checked proof of the new theorem.
+- The hand proof covers the whole theorem. The Lean proof covers the upper bound in scaled coordinates.
 - Whether a library follows this exact sequence of operations must be checked for that library.
 - No statement is made about speed, typical errors, or accuracy relative to other division algorithms.
 - An unnoticed earlier proof is possible; please open an issue if you know one.
@@ -76,7 +98,8 @@ breaks will differ.
 
 The proofs, the programs and the text were produced with heavy use of AI systems. Two independent AI
 reviews re-derived the proof and tested it with their own programs, and the four examples
-in the table above come from them. **No human expert and no journal has reviewed this work.**
+in the table above come from them. An independent AI review also compared the Lean statements
+with the paper, rebuilt the proofs and tested stronger statements. **No human expert and no journal has reviewed this work.**
 
 ## Licence
 
