@@ -38,8 +38,8 @@ These are needed. The paper gives explicit inputs that break the bound
 | change | error / u² |
 |---|---:|
 | ties away from zero, `p = 24` | 8.978860 |
-| product DWTimesFP2 instead of DWTimesFP1, binary64 | 9.9999994 |
-| product DWTimesFP3 (contracts `e + b*t`), binary64 | 8.9999995 |
+| product DWTimesFP2 instead of DWTimesFP1, binary64 | 9.9999994 · [sharp coefficient 10](variants/README.md) |
+| product DWTimesFP3 (contracts `e + b*t`), binary64 | 8.9999995 · [sharp coefficient 9](variants/README.md) |
 | normal binary64 inputs with an underflow inside | about 6·10¹⁵ |
 
 ## Partial Lean proof
