@@ -58,8 +58,10 @@ for every p ≥ 4 in the paper's reduced coordinates, with both high words in
 power-of-two reduction in §3 is a hand argument. Lean uses the specified exact
 residuals and checks the individual roundings, including midpoint parity.
 
-There is a checked p = 53 example. Lean does **not** prove that the family
-approaches 8.5 or that 8.5 is the least uniform coefficient. The ties-away
+In addition to the checked p = 53 example, Lean proves **8.5 is the
+least uniform coefficient**. An [explicit even-precision family](lean/README.md)
+beats every smaller rational bound at arbitrarily large precisions.
+The limit over all precisions remains a hand argument. The ties-away
 paper, other product orders, exponent limits, software and hardware tests and
 complex-division consequence are outside this proof. The accompanying papers
 describe the original hand proofs and predate this addition.
@@ -87,9 +89,9 @@ breaks will differ.
 
 - The largest error at a fixed precision such as `p = 53` is not determined.
 - For ties away from zero the sharp uniform constant is 9. The proof is in [`ties-away`](ties-away/README.md).
-- The family is proved for large `p` without an explicit starting precision, and checked for `p = 7` to `400`.
+- The paper proves the family for large `p` without an explicit starting precision, and `check.py` checks it for `p = 7` to `400`. The Lean proof covers an explicit version for even `p ≥ 16`.
 - The grids leave out tiny nonzero low words. The proof covers them.
-- The hand proof covers the whole theorem. The Lean proof covers the upper bound in scaled coordinates.
+- The hand proof covers the whole theorem. The Lean proof covers the upper bound and uniform sharpness in scaled coordinates.
 - Whether a library follows this exact sequence of operations must be checked for that library.
 - No statement is made about speed, typical errors, or accuracy relative to other division algorithms.
 - An unnoticed earlier proof is possible; please open an issue if you know one.
@@ -99,7 +101,7 @@ breaks will differ.
 The proofs, the programs and the text were produced with heavy use of AI systems. Two independent AI
 reviews re-derived the proof and tested it with their own programs, and the four examples
 in the table above come from them. An independent AI review also compared the Lean statements
-with the paper, rebuilt the proofs and tested stronger statements. **No human expert and no journal has reviewed this work.**
+with the paper, rebuilt the proofs and tested stronger statements. An independent AI reader compared the added Lean statements with the text. **No human expert and no journal has reviewed this work.**
 
 ## Licence
 

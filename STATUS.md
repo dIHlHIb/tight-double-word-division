@@ -2,19 +2,19 @@
 
 The formal part concerns **nearest with ties to even**. It establishes the
 strict inequality and agreement of the two algorithms in the coordinates of
-§3. The optimality of the constant still rests on the hand proof.
+§3. Optimality now follows from an even-precision family.
 "PROVED" below refers to Lean. Nothing that is only assumed in Lean is called proved.
 
 | Claim in the main paper | Lean coverage |
 |---|---|
 | Theorem 1, strict bound | **PROVED in part**: in reduced coordinates. The change of coordinates is by hand. [`Division.upper`](lean/Upper.lean) proves it for every p ≥ 4 in the positive binades under `Fine`. [`upperFine`](lean/Checks.lean) proves `Fine` and the result together for every k ≥ 1. |
-| Theorem 1, limit of C_p and least constant 17/2 | **NOT covered**. |
+| Theorem 1, limit of C_p and least constant 17/2 | **Least constant proved** by [least](lean/Sharp.lean) and upper. The limit over all p is not proved. |
 | Corollary 2 | **PROVED in part**: same outputs and same bound, in reduced coordinates. [`equal`](lean/Connect.lean) proves equality of the traces, hence of the output pairs. The same inequality follows for DWDivDW1. No supremum is defined in Lean. |
 | Lemma 3 | **PROVED in part**: in reduced coordinates. `connected` gives the trial quotient estimates, normalization, and all three product bounds via [`ProductData`](lean/Multiply.lean). |
 | Lemma 4 | **PROVED in part**: the bound on the sum, in reduced coordinates. [`dependent`](lean/Correction.lean) proves the sum of the two error magnitudes is at most 2u² in the ordinary case. `facts` applies it to the actual operations. |
 | §§4–5 | **PROVED in part**: enough for the bound. `exactPi`, [`last`](lean/Last.lean) and [`facts`](lean/Facts.lean) establish the exact identities needed by `five` in (4). `criterion`, `Facts.above` and `Facts.below` prove the bound by integer inequalities. The case estimates need not coincide with each displayed estimate in §5. |
-| §§6 and 8 | **PROVED in part**: one tuple at p = 53. [`check53`](lean/Values.lean) checks selected intermediate values, agreement and the bound at one specified tuple. `fraction53` verifies its input conditions and exact error coefficient. Neither derives the parameters from the general construction. |
-| Remaining claims | **NOT covered**. The family for variable p, its limit, the limit of the suprema and sharpness have no Lean proof here. Neither do the variant counterexamples, grids, searches, implementation tests, the complex application or the separate [ties-away theorem](ties-away/README.md). |
+| §§6 and 8 | **PROVED in part**: for p = 2k+2 with k ≥ 7, [`cells`](lean/Even.lean) and [`Cells.trace`](lean/FamilyTrace.lean) give the operations and output sum for explicit parameters, and [`gap`](lean/Even.lean) bounds the distance from 17/2. [`familyLower`](lean/Sharp.lean) deduces that A/B fails when 64B ≤ 2^k. One tuple at p = 53 is also checked. [`check53`](lean/Values.lean) checks selected intermediate values, agreement and the bound at one specified tuple. `fraction53` verifies its input conditions and exact error coefficient. Neither of these two derives the parameters from the general construction. |
+| Remaining claims | **NOT covered**. The floor-based construction for general p and the limit of the full sequence of suprema have no Lean proof here. Neither do the variant counterexamples, grids, searches, implementation tests, the complex application or the separate [ties-away theorem](ties-away/README.md). |
 
 ## Reading the main statement
 
@@ -38,7 +38,7 @@ the positive denominator. The final integer division there is exact.
 least N ticks of its own output scale. Thus the tick size never truncates the
 quotient's binade. For k ≥ 1 the proof in Checks.lean shows that δ is divisible
 by N·2^k in product ticks, which suffices even if δ is tiny. For k = 0 the
-original theorem retains the explicit condition. The two examples
+original theorem retains the explicit condition. The two earlier examples
 `example4` and `fraction53` check it with nonzero corrections.
 
 The bridge to the original units is a hand argument, not a Lean proof. Change each pair's sign and
@@ -71,3 +71,16 @@ proves a shortcut for finding the spacing, falling back to the definition if
 its candidate fails. The finite proofs use kernel reduction. The two `#eval`
 lines print diagnostics and supply no proofs. The Lean sources and shell
 script are MIT licensed. This guide is CC BY 4.0.
+
+## Uniform sharpness
+
+The unchanged paper predates this formalization. Its hand-only description
+is superseded for the least coefficient in reduced coordinates. For each
+positive denominator B, numerator A with 2A < 17B and starting precision,
+`Division.least` gives a precision above or equal to that threshold and
+a valid normalized tuple, proves Fine and trace agreement, and proves
+strict failure of the bound A/B. The proof uses a subsequence and a
+quantitative gap, with no assumption about convergence. See the
+[Lean guide](lean/README.md).
+
+Author dIHlHIb. Extensive AI assistance. No human expert or journal review.
