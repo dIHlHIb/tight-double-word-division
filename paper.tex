@@ -23,8 +23,7 @@ to nearest with \emph{ties to even}. The tie rule is essential: with ties away f
 zero an explicit input at $p=24$ has error above $8.978u^2$. A family of inputs shows that
 $8.5$ is the smallest constant for this algorithm that holds uniformly in $p$.
 At $p=53$ the family reaches $8.4999996\,u^2$. Other double-word division
-algorithms have other constants, and one of them has a smaller published bound. The proof is by
-hand and is not machine-checked.
+algorithms have other constants, and one of them has a smaller published bound. Lean checks the strict bound and least uniform coefficient in reduced coordinates.
 \end{abstract}
 
 \section{Known results and the question}
@@ -337,7 +336,7 @@ They tend to $-3/2$, $0$, $-2$, $-2$ and $-3$, and $X\to1$. So the coefficients 
 $17/2$. With the upper bound this proves $C_p\to17/2$ and completes the proof of
 Theorem~\ref{t:main}.\qed
 
-\section{The assumptions are needed}\label{s:need}
+\section{Changes that can break the bound}\label{s:need}
 All values in this section are computed in exact rational arithmetic by \texttt{check.py}. The words are in
 C hexadecimal notation.
 
@@ -453,7 +452,7 @@ that program.
 proved for large $p$ without an explicit starting precision.
 \item We make no statement about speed or typical errors, and no claim that this algorithm is more
 accurate than DWDivDW3 or other algorithms.
-\item The proof is by hand. There is no machine-checked proof of the new theorem. The Coq proofs of
+\item For $p\ge4$ Lean checks the strict upper bound and agreement of both algorithms in reduced coordinates. An even-precision family rules out every smaller rational coefficient. The change of coordinates and the limit over all precisions remain paper arguments. The Coq proofs of
 \cite{mr} cover the older bound and the equality in Corollary~\ref{c:one}. The programs check finitely many inputs.
 \item The search for earlier work used web search, preprint servers and the papers cited here. In this work and its reviews the papers \cite{jmp}
 and \cite{mr} were consulted through author copies, the Coq source and the survey \cite{bjmm}. An unnoticed earlier proof is possible.

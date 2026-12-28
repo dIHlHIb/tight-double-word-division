@@ -33,7 +33,7 @@ inputs approaches it as `p` grows. It is not the smallest published constant of 
 no underflow or overflow, an exact TwoProd (with FMA or with Dekker's splitting), and no contraction of
 the other operations into an FMA.
 
-These are needed. The paper gives explicit inputs that break the bound
+The paper gives examples where ties away, either product variant below or intermediate underflow breaks the bound.
 
 | change | error / u² |
 |---|---:|
@@ -63,8 +63,7 @@ least uniform coefficient**. An [explicit even-precision family](lean/README.md)
 beats every smaller rational bound at arbitrarily large precisions.
 The limit over all precisions remains a hand argument. The ties-away
 paper, other product orders, exponent limits, software and hardware tests and
-complex-division consequence are outside this proof. The accompanying papers
-describe the original hand proofs and predate this addition.
+complex-division consequence are outside this proof.
 
 ## Reproduce
 
@@ -98,10 +97,10 @@ breaks will differ.
 
 ## How this was made
 
-The proofs, the programs and the text were produced with heavy use of AI systems. Two independent AI
+By dIHlHIb. AI systems wrote the proofs, programs and text. Two independent AI
 reviews re-derived the proof and tested it with their own programs, and the four examples
 in the table above come from them. An independent AI review also compared the Lean statements
-with the paper, rebuilt the proofs and tested stronger statements. An independent AI reader compared the added Lean statements with the text. **No human expert and no journal has reviewed this work.**
+with the paper, rebuilt the proofs and tested stronger statements. An independent AI reader compared the added Lean statements with the text. **No human and no journal has reviewed this work.**
 
 ## Licence
 

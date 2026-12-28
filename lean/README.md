@@ -27,4 +27,4 @@ minimum precision of 53. Along this subsequence the gap is less than 32/d.
 The limit for the full sequence of precision-specific suprema is still
 a paper result.
 
-Author dIHlHIb. Heavy AI assistance. No human expert or journal review.
+Author dIHlHIb. Written by AI systems. No human or journal review.

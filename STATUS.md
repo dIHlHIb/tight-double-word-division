@@ -74,8 +74,7 @@ script are MIT licensed. This guide is CC BY 4.0.
 
 ## Uniform sharpness
 
-The unchanged paper predates this formalization. Its hand-only description
-is superseded for the least coefficient in reduced coordinates. For each
+For each
 positive denominator B, numerator A with 2A < 17B and starting precision,
 `Division.least` gives a precision above or equal to that threshold and
 a valid normalized tuple, proves Fine and trace agreement, and proves

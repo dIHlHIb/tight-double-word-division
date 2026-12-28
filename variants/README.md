@@ -1,6 +1,6 @@
 # How the product changes corrected double-word division
 
-dIHlHIb · AI used for the analysis, text and code. No human review.
+dIHlHIb · AI systems wrote the analysis, text and code. No human review.
 
 Divide the high words, multiply back and correct once. With ties to even,
 the least uniform coefficient depends on how the low product is added.

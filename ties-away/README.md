@@ -29,4 +29,4 @@ Run `sh reproduce.sh` here with a POSIX shell, cc supporting C11 with binary64 a
 
 The grids omit arbitrarily small low words, which are covered by the hand proof. The exact maximum at fixed precision is undetermined here. Changes to the rounding policy or product order and exponent limits need separate analysis.
 
-Author dIHlHIb. AI systems were used extensively to produce the proofs, programs and text. An independent AI review re-derived this proof line by line and tested the bound with its own exact program at p = 4, 5 and 6. No human expert or journal has reviewed this work. Code is under MIT and prose under CC BY 4.0, as set out in [LICENSE](LICENSE).
+Author dIHlHIb. AI systems wrote the proofs, programs and text. An independent AI review re-derived this proof line by line and tested the bound with its own exact program at p = 4, 5 and 6. No human or journal has reviewed this work. Code is under MIT and prose under CC BY 4.0, as set out in [LICENSE](LICENSE).
