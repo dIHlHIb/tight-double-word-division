@@ -1,6 +1,6 @@
 # How the product changes corrected double-word division
 
-dIHlHIb · AI systems wrote the analysis, text and code. No human review.
+dIHlHIb · AI used for the analysis, text and code. No human review.
 
 Divide the high words, multiply back and correct once. With ties to even,
 the least uniform coefficient depends on how the low product is added.
@@ -255,8 +255,12 @@ at a valid corner. This includes arbitrarily small low words.
 Run `lean -j1 Bounds.lean` with Lean 4.19.0 and Std.
 [MainBound and Sharp](Bounds.lean) state the claims. The file proves
 the integer rounding lemma `joint` and evaluates four witnesses.
-The connection to the integer grids, the universal statements and
-the coverage argument have no Lean proofs.
+From the repository root, `sh check.sh` also verifies
+[Division.Short.sharp](../lean/ShortSharp.lean) for both product orders.
+Every rational below the listed coefficient is exceeded at each sufficiently
+large precision in the [integer model](../lean/ShortSpec.lean). [Short.fp2 and Short.fp3](../lean/ShortMain.lean) prove the strict upper
+bounds and matching lower bounds for signed inputs. Equivalence to
+Bounds.lean and the grid coverage argument are still by hand.
 
 ## Earlier results and use
 

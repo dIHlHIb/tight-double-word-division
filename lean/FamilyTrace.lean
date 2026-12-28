@@ -42,7 +42,7 @@ theorem divNear {X Y Z d : Int} (n : Prec N) (hy : 0 < Y) (p : Pow d)
   apply Int.eq_of_mul_eq_mul_right (Int.ne_of_gt hy)
   exact k.unique (Int.mul_pos p.pos hy) ⟨factor dz,.inl (by unfold mag; omega)⟩
 
-private theorem validPair (n : Prec N) (p : Pow N) (hr : R=N*N)
+theorem validPair (n : Prec N) (p : Pow N) (hr : R=N*N)
     (lo : R+4*N ≤ x) (hi : x+4*N ≤ 2*R) (dx : 2*N ∣ x)
     (l : -N < a) (u : a < N) : valid N x a := by
   have z := n.pos

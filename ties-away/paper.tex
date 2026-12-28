@@ -34,7 +34,11 @@ No human expert or journal has reviewed this work.\par}}
 \smallskip\hrule\medskip}
 \newcommand{\fma}{\operatorname{FMA}}
 \newcommand{\ufp}{\operatorname{ufp}}
+\ifdefined\pdfinfo
 \pdfinfo{/Title (A sharp bound for corrected double-word division with ties away from zero) /Author (dIHlHIb)}
+\else
+\AtBeginDocument{\special{pdf:docinfo << /Title (A sharp bound for corrected double-word division with ties away from zero) /Author (dIHlHIb) >>}}
+\fi
 \begin{document}
 \heading{Nearest rounding with ties away}{A sharp bound for corrected double-word\\ division with ties away from zero}
 
@@ -297,7 +301,12 @@ The theorem concerns one tie rule and order only. At a given
 precision the construction gives a lower bound. The exact finite
 maximum is open here. The small tests omit arbitrarily small nonzero
 low words. The proof covers them. We assume no changes from exponent
-limits, and the proof has not been verified in a proof assistant.
+limits. The proof above is written by hand. A separate Lean proof, in the
+folder \texttt{lean} of the repository named in Section~1, checks the strict
+bound and that no smaller uniform constant holds, for an integer model of
+the operations with exact product residuals. Its lower bound writes out its
+inputs separately for each parity of $p$ and does not formalize the floor
+formulas of Section~5. No compiled program is verified.
 
 \begin{thebibliography}{9}
 \small\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}

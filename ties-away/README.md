@@ -16,6 +16,15 @@ Binary precision p ≥ 4, u = 2⁻ᵖ, unbounded exponents. All roundings are to
 
 No smaller coefficient works uniformly. The order in equation (1) is DWDivDW2 with DWTimesFP1. In particular bt is rounded separately and the product residual is exact.
 
+## Lean coverage
+
+From the repository root run `sh check.sh` with Lean 4.19.0.
+[Division.Away.sharp](../lean/AwaySharp.lean) proves that every rational
+below 9 fails at each sufficiently large precision. The [model](../lean/Away.lean)
+rounds midpoint ties away from zero throughout, including normalization.
+[Division.Away.result](../lean/AwayMain.lean) combines the strict
+upper bound with this lower bound in signed coordinates.
+
 ## Reproduction
 
 Run `sh reproduce.sh` here with a POSIX shell, cc supporting C11 with binary64 and fma, and Python 3.9 or later with assertions enabled. No dependencies or external services are required. The run should take less than five minutes.
@@ -29,4 +38,4 @@ Run `sh reproduce.sh` here with a POSIX shell, cc supporting C11 with binary64 a
 
 The grids omit arbitrarily small low words, which are covered by the hand proof. The exact maximum at fixed precision is undetermined here. Changes to the rounding policy or product order and exponent limits need separate analysis.
 
-Author dIHlHIb. AI systems wrote the proofs, programs and text. An independent AI review re-derived this proof line by line and tested the bound with its own exact program at p = 4, 5 and 6. No human or journal has reviewed this work. Code is under MIT and prose under CC BY 4.0, as set out in [LICENSE](LICENSE).
+Author dIHlHIb. AI systems were used extensively to produce the proofs, programs and text. An independent AI review re-derived this proof line by line and tested the bound with its own exact program at p = 4, 5 and 6. No human expert or journal has reviewed this work. Code is under MIT and prose under CC BY 4.0, as set out in [LICENSE](LICENSE).

@@ -1,22 +1,42 @@
-# Partial Lean proof
+# Lean results
 
-The formal part concerns **nearest with ties to even**. It establishes the
-strict inequality and agreement of the two algorithms in the coordinates of
-§3. Optimality now follows from an even-precision family.
-"PROVED" below refers to Lean. Nothing that is only assumed in Lean is called proved.
+The central statement is [Division.SharpCoefficients](lean/Coefficients.lean),
+proved by `Division.coefficients`. All four algorithms have a strict bound
+for every p ≥ 4 and a matching full-sequence lower bound. The signed
+formulations are in [Main](lean/Main.lean) and [Uniform](lean/Uniform.lean).
+No outside theorem is assumed. The operations specify exact residuals
+and unrestricted exponents.
 
-| Claim in the main paper | Lean coverage |
+| Claim | Lean coverage |
 |---|---|
-| Theorem 1, strict bound | **PROVED in part**: in reduced coordinates. The change of coordinates is by hand. [`Division.upper`](lean/Upper.lean) proves it for every p ≥ 4 in the positive binades under `Fine`. [`upperFine`](lean/Checks.lean) proves `Fine` and the result together for every k ≥ 1. |
-| Theorem 1, limit of C_p and least constant 17/2 | **Least constant proved** by [least](lean/Sharp.lean) and upper. The limit over all p is not proved. |
-| Corollary 2 | **PROVED in part**: same outputs and same bound, in reduced coordinates. [`equal`](lean/Connect.lean) proves equality of the traces, hence of the output pairs. The same inequality follows for DWDivDW1. No supremum is defined in Lean. |
-| Lemma 3 | **PROVED in part**: in reduced coordinates. `connected` gives the trial quotient estimates, normalization, and all three product bounds via [`ProductData`](lean/Multiply.lean). |
-| Lemma 4 | **PROVED in part**: the bound on the sum, in reduced coordinates. [`dependent`](lean/Correction.lean) proves the sum of the two error magnitudes is at most 2u² in the ordinary case. `facts` applies it to the actual operations. |
-| §§4–5 | **PROVED in part**: enough for the bound. `exactPi`, [`last`](lean/Last.lean) and [`facts`](lean/Facts.lean) establish the exact identities needed by `five` in (4). `criterion`, `Facts.above` and `Facts.below` prove the bound by integer inequalities. The case estimates need not coincide with each displayed estimate in §5. |
-| §§6 and 8 | **PROVED in part**: for p = 2k+2 with k ≥ 7, [`cells`](lean/Even.lean) and [`Cells.trace`](lean/FamilyTrace.lean) give the operations and output sum for explicit parameters, and [`gap`](lean/Even.lean) bounds the distance from 17/2. [`familyLower`](lean/Sharp.lean) deduces that A/B fails when 64B ≤ 2^k. One tuple at p = 53 is also checked. [`check53`](lean/Values.lean) checks selected intermediate values, agreement and the bound at one specified tuple. `fraction53` verifies its input conditions and exact error coefficient. Neither of these two derives the parameters from the general construction. |
-| Remaining claims | **NOT covered**. The floor-based construction for general p and the limit of the full sequence of suprema have no Lean proof here. Neither do the variant counterexamples, grids, searches, implementation tests, the complex application or the separate [ties-away theorem](ties-away/README.md). |
+| Theorem 1, strict bound and Corollary 2, agreement | [signedUpper](lean/Signed.lean) covers every p ≥ 4 and normalized signed pairs with nonzero high words. Both algorithms give the same trace fields. [upper](lean/Upper.lean) handles the positive binades and [upperFine](lean/Checks.lean) supplies the resolution condition there for k ≥ 1. |
+| Theorem 1, limit of C_p and least coefficient | [fullLimit](lean/Both.lean) combines [Even](lean/Even.lean) and [Odd](lean/Odd.lean). [sharpSigned](lean/Main.lean) gives the same rational test in the signed model for positive comparison coefficients. |
+| Lemmas 3 and 4, §§4–5 | [connected](lean/Connect.lean), [dependent](lean/Correction.lean), [last](lean/Last.lean) and [facts](lean/Facts.lean) prove the intermediate estimates used for the bound. The case estimates can differ from those in the paper. |
+| §§6 and 8 | [Cells.trace](lean/FamilyTrace.lean) checks all roundings in the families. [check53](lean/Values.lean) and [fraction53](lean/Checks.lean) check a particular tuple and its coefficient. The proofs use explicit parameters instead of deriving them from the floor-based recipe. |
+| DWTimesFP2 and DWTimesFP3, ties to even | [Division.Short.sharp](lean/ShortSharp.lean) proves the lower bounds 10 and 9. [Short.upper](lean/ShortUpper.lean) proves both strict bounds. [Short.fp2 and Short.fp3](lean/ShortMain.lean) give the signed results. |
+| DWTimesFP1, ties away | [Division.Away.sharp](lean/AwaySharp.lean) proves the lower bound 9. [Away.upper](lean/AwayUpper.lean) proves the strict bound. [Away.result](lean/AwayMain.lean) gives the signed result. |
 
 ## Reading the main statement
+
+[Coordinates](lean/Coordinates.lean) expresses x, a, y, b in a common
+binary input tick. The tick does not enter the quotient. Write N = 2^p.
+For the first quotient there are S ticks per unit, for products and
+differences S ticks per input tick, and for the correction and final
+output S·R ticks per unit. `Enough` requires the exact first quotient
+and any nonzero exact correction to have magnitude at least N ticks
+of their respective scales before rounding. The strict inequality is
+
+    2 N² |(z+w)(y+b) − (x+a)S R| < 17 |x+a| S R.
+
+[Signed](lean/Signed.lean) proves the existence of suitable powers of two
+S, R for every input and proves the conclusion for all such choices.
+The proof changes the signs and binades of the input pairs independently.
+The observations that finitely many dyadics can be expressed in a common
+tick and that dividing the displayed inequality gives the relative error
+are the interpretation of these integer statements. There is no external
+floating-point datatype or formal conversion from one.
+
+## Reduced coordinates
 
 In [Division.lean](lean/Division.lean), `Upper` uses mathematical integers. Put
 N = 2^p, u = 1/N, R = N²·2^k. Here R is a scale factor, distinct from the
@@ -40,14 +60,6 @@ quotient's binade. For k ≥ 1 the proof in Checks.lean shows that δ is divisib
 by N·2^k in product ticks, which suffices even if δ is tiny. For k = 0 the
 original theorem retains the explicit condition. The two earlier examples
 `example4` and `fraction53` check it with nonzero corrections.
-
-The bridge to the original units is a hand argument, not a Lean proof. Change each pair's sign and
-binary exponent to put each high word in [1,2). Nearest-even commutes with
-these transformations. All quotient words scale by the ratio of the two
-factors, all product and subtraction words by the numerator factor. The
-relative error is unchanged. Choose k ≥ 1 large enough for all four finite
-dyadics to be integral in the input unit. There is no bound on k. Lean does
-not prove this change of variables from an external floating-point format.
 
 `run false` follows DWDivDW2 in (1). `run true` uses the TwoSum residual in
 DWDivDW1. The product and TwoSum residuals are exact differences by definition.
@@ -74,12 +86,22 @@ script are MIT licensed. This guide is CC BY 4.0.
 
 ## Uniform sharpness
 
-For each
-positive denominator B, numerator A with 2A < 17B and starting precision,
-`Division.least` gives a precision above or equal to that threshold and
-a valid normalized tuple, proves Fine and trace agreement, and proves
-strict failure of the bound A/B. The proof uses a subsequence and a
-quantitative gap, with no assumption about convergence. See the
-[Lean guide](lean/README.md).
+For each rational A/B below 17/2 with B positive, `all_precisions`
+produces a threshold P such that **every** p ≥ P has a valid tuple with
+coefficient strictly larger than A/B. Together with the upper bound
+this expresses convergence of the suprema without constructing real
+numbers or invoking a completeness theorem. `Division.least` is the
+earlier subsequence proof. The [Lean guide](lean/README.md) gives
+the explicit parameters for all four lower bounds.
+
+For the other three algorithms [Model.Sharp](lean/Uniform.lean) uses
+the same scales and tests with the relevant coefficient K in place of
+17/2. The model takes the midpoint rule for input normalization as well
+as for the operations. [Model.Laws.upper](lean/Uniform.lean) transfers the
+strict bound to signed inputs. Its premises are discharged for each model.
+The lower bounds use the integer traces in ShortSpec and Away.
+No equivalence with the separate rational evaluator in variants/Bounds.lean
+is claimed. Searches, exhaustive grid coverage, finite exponents, hardware,
+libraries and the complex application are outside these proofs.
 
 Author dIHlHIb. Extensive AI assistance. No human expert or journal review.

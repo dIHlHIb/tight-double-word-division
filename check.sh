@@ -10,8 +10,8 @@ case "$("$LEAN" --version)" in
     *) echo "Use Lean 4.19.0 or set LEAN to its absolute path." >&2; exit 1 ;;
 esac
 
-modules='Binary Fast Scale Evaluation Division Multiply Trial Connect Correction Last Estimate Margins Facts Above Upper Values Checks FamilyTrace Even Sharp'
-main='Division.upper Division.check53 Division.upperFine Division.example4 Division.fraction53 Division.equal Division.Cells.trace Division.cells Division.gap Division.familyLower Division.least'
+modules='Binary Fast Scale Evaluation Division Multiply Trial Connect Correction Last Estimate Margins Facts Above Upper Values Checks FamilyTrace Even Sharp Limit Odd Both Coordinates Rescale Signs Transform Signed Main ShortSpec ShortTrace ShortGap ShortFamily ShortSharp Away AwayTrace AwayGap AwayFamily AwaySharp Uniform ShortProduct ShortCorrect ShortTotals ShortFacts ShortEstimate ShortMargins ShortUpper ShortMain AwayGrid AwayFast AwayTrial AwayLast AwaySparse AwayProduct AwayAdjust AwayFacts AwayEstimate AwayUpper AwayScale AwayMain Coefficients'
+main='Division.upper Division.check53 Division.upperFine Division.example4 Division.fraction53 Division.equal Division.Cells.trace Division.cells Division.gap Division.familyLower Division.least Division.sharpSigned Division.signedUpper Division.fullLimit Division.Short.sharp Division.Away.sharp Division.Short.upper Division.Away.upper Division.Short.fp2 Division.Short.fp3 Division.Away.result Division.coefficients'
 
 banned='sorry|sorryAx|admit|axiom|unsafe|unsafeCast|implemented_by|extern|opaque|partial'
 banned="$banned|native_decide|ofReduceBool|ofReduceNat|notation|infix|infixl|infixr|postfix|prefix"

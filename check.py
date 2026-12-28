@@ -116,7 +116,7 @@ def words(text):
 
 
 def boundaries():
-    """Exact examples showing that the assumptions of the theorem are needed."""
+    """Exact examples that break the bound under another tie rule, product or exponent range."""
     # Ties away from zero: the bound 17/2 fails.
     v = words("0x1.006d2p+0 -0x1.ffd99ep-25 0x1.000266p+0 0x1.ff6b4cp-25")
     _, even = evaluate(24, v)

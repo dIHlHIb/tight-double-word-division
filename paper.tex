@@ -23,7 +23,9 @@ to nearest with \emph{ties to even}. The tie rule is essential: with ties away f
 zero an explicit input at $p=24$ has error above $8.978u^2$. A family of inputs shows that
 $8.5$ is the smallest constant for this algorithm that holds uniformly in $p$.
 At $p=53$ the family reaches $8.4999996\,u^2$. Other double-word division
-algorithms have other constants, and one of them has a smaller published bound. Lean checks the strict bound and least uniform coefficient in reduced coordinates.
+algorithms have other constants, and one of them has a smaller published bound. The proof given
+here is written by hand. A separate Lean proof in the folder \texttt{lean} of this repository checks
+the strict bound, and that no smaller constant holds uniformly, in an integer model of the operations.
 \end{abstract}
 
 \section{Known results and the question}
@@ -336,9 +338,10 @@ They tend to $-3/2$, $0$, $-2$, $-2$ and $-3$, and $X\to1$. So the coefficients 
 $17/2$. With the upper bound this proves $C_p\to17/2$ and completes the proof of
 Theorem~\ref{t:main}.\qed
 
-\section{Changes that can break the bound}\label{s:need}
+\section{Three changes that break the bound}\label{s:need}
 All values in this section are computed in exact rational arithmetic by \texttt{check.py}. The words are in
-C hexadecimal notation.
+C hexadecimal notation. The examples concern the tie rule, the product and the exponent range. We have not
+examined whether radix 2, normalized inputs or an exact $\Prod$ can be relaxed.
 
 \paragraph{Ties away from zero.} Lemmas \ref{l:prod} and \ref{l:grid} use ties to even. If ties are
 rounded away from zero instead, the bound of Theorem~\ref{t:main} is false. Take $p=24$ and
@@ -431,7 +434,8 @@ $p$ & Inputs & Largest coefficient found & Family\\\hline
 53 & search & 8.499999744 & 8.499999619\\\hline
 \end{tabular}
 \end{center}
-The value at $p=7$ is the largest in an exhaustive run of one review over $4.3\cdot10^9$ inputs. The
+The value at $p=7$ is the largest in an exhaustive run of one review over $4.3\cdot10^9$ inputs, in which the
+nonzero low words go down to $u^2/2$, not only to $u^2$. The
 package checks the value of this input and not the exhaustion. The three last rows are the best inputs found by
 searches in the reviews, evaluated here exactly. They are not maxima.
 
@@ -452,8 +456,12 @@ that program.
 proved for large $p$ without an explicit starting precision.
 \item We make no statement about speed or typical errors, and no claim that this algorithm is more
 accurate than DWDivDW3 or other algorithms.
-\item For $p\ge4$ Lean checks the strict upper bound and agreement of both algorithms in reduced coordinates. An even-precision family rules out every smaller rational coefficient. The change of coordinates and the limit over all precisions remain paper arguments. The Coq proofs of
-\cite{mr} cover the older bound and the equality in Corollary~\ref{c:one}. The programs check finitely many inputs.
+\item The proof in this note is written by hand. The Lean files in the folder \texttt{lean} of this repository
+separately prove the strict bound, the agreement of DWDivDW1 and DWDivDW2, and that no constant below $17/2$
+holds uniformly, for an integer model with exact product and sum residuals and unbounded exponents. Their lower
+bound writes out its parameters separately for each parity of $p$ and does not formalize the floor recipe of
+Section~\ref{s:fam}. No compiled program or library is verified. The Coq proofs of \cite{mr} cover the older bound and the equality
+in Corollary~\ref{c:one}. The programs check finitely many inputs.
 \item The search for earlier work used web search, preprint servers and the papers cited here. In this work and its reviews the papers \cite{jmp}
 and \cite{mr} were consulted through author copies, the Coq source and the survey \cite{bjmm}. An unnoticed earlier proof is possible.
 \end{itemize}

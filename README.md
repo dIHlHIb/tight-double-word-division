@@ -33,7 +33,8 @@ inputs approaches it as `p` grows. It is not the smallest published constant of 
 no underflow or overflow, an exact TwoProd (with FMA or with Dekker's splitting), and no contraction of
 the other operations into an FMA.
 
-The paper gives examples where ties away, either product variant below or intermediate underflow breaks the bound.
+The paper gives explicit inputs that break the bound after each of the following changes, so these
+matter. Whether radix 2, normalization or the exact TwoProd can be relaxed was not examined.
 
 | change | error / u² |
 |---|---:|
@@ -42,7 +43,7 @@ The paper gives examples where ties away, either product variant below or interm
 | product DWTimesFP3 (contracts `e + b*t`), binary64 | 8.9999995 · [sharp coefficient 9](variants/README.md) |
 | normal binary64 inputs with an underflow inside | about 6·10¹⁵ |
 
-## Partial Lean proof
+## Lean proof and scope
 
 [STATUS.md](STATUS.md) maps the statements to the [Lean sources](lean). With
 Lean 4.19.0 and its bundled Std installed, run
@@ -52,18 +53,26 @@ Lean 4.19.0 and its bundled Std installed, run
 The script uses a temporary directory and prints the axioms of the main results.
 It needs no downloads. Set `LEAN` to the absolute path of the executable if needed.
 
-Lean proves the **strict 8.5u² upper bound** and equality of the two algorithms
-for every p ≥ 4 in the paper's reduced coordinates, with both high words in
-[1,2). Low words may have either sign and be arbitrarily small. The sign and
-power-of-two reduction in §3 is a hand argument. Lean uses the specified exact
-residuals and checks the individual roundings, including midpoint parity.
+[Division.coefficients](lean/Coefficients.lean) proves all four **strict
+bounds** at every precision p ≥ 4. For each row it also proves that every
+smaller positive rational coefficient fails at **every sufficiently large
+precision**. This is the rational formulation of convergence of the
+precision-specific worst coefficients.
 
-In addition to the checked p = 53 example, Lean proves **8.5 is the
-least uniform coefficient**. An [explicit even-precision family](lean/README.md)
-beats every smaller rational bound at arbitrarily large precisions.
-The limit over all precisions remains a hand argument. The ties-away
-paper, other product orders, exponent limits, software and hardware tests and
-complex-division consequence are outside this proof.
+| Low product | Midpoint rule | Coefficient of u² | Theorem |
+|---|---|---:|---|
+| DWTimesFP1 | even | 8.5 | [sharpSigned](lean/Main.lean) |
+| DWTimesFP1 | away from zero | 9 | [Away.result](lean/AwayMain.lean) |
+| DWTimesFP2 | even | 10 | [Short.fp2](lean/ShortMain.lean) |
+| DWTimesFP3 | even | 9 | [Short.fp3](lean/ShortMain.lean) |
+
+The first row also proves agreement of DWDivDW1 and DWDivDW2. The other
+rows concern DWDivDW2. Signed words use a common binary tick of arbitrary
+size. Lean proves the sign and binade reductions, existence of sufficiently
+fine power-of-two quotient grids and correctness for every such choice.
+The model specifies exact residuals and unrestricted exponents. No
+implementation, finite exponent range or complex-division consequence is
+verified here. The two papers give their own proofs, written by hand.
 
 ## Reproduce
 
@@ -81,26 +90,25 @@ under a minute.
 Expected coefficients for `vectors.csv`: `8.465575294423054` and `8.499999619495341`.
 
 The paper needs only a LaTeX kernel and `amsmath`: `pdflatex paper.tex` (twice). The class file
-`note.cls` is included. The PDF here was made with a XeTeX-based engine and other fonts, so line
-breaks will differ.
+`note.cls` is included. The PDF here was made with a XeTeX-based engine and Latin Modern fonts, so
+line breaks may differ.
 
 ## Limits
 
 - The largest error at a fixed precision such as `p = 53` is not determined.
 - For ties away from zero the sharp uniform constant is 9. The proof is in [`ties-away`](ties-away/README.md).
-- The paper proves the family for large `p` without an explicit starting precision, and `check.py` checks it for `p = 7` to `400`. The Lean proof covers an explicit version for even `p ≥ 16`.
+- The paper proves the family for large `p` without an explicit starting precision, and `check.py` checks it for `p = 7` to `400`. The Lean proof uses separate explicit families for each parity.
 - The grids leave out tiny nonzero low words. The proof covers them.
-- The hand proof covers the whole theorem. The Lean proof covers the upper bound and uniform sharpness in scaled coordinates.
 - Whether a library follows this exact sequence of operations must be checked for that library.
 - No statement is made about speed, typical errors, or accuracy relative to other division algorithms.
 - An unnoticed earlier proof is possible; please open an issue if you know one.
 
 ## How this was made
 
-By dIHlHIb. AI systems wrote the proofs, programs and text. Two independent AI
+The proofs, the programs and the text were produced with heavy use of AI systems. Two independent AI
 reviews re-derived the proof and tested it with their own programs, and the four examples
 in the table above come from them. An independent AI review also compared the Lean statements
-with the paper, rebuilt the proofs and tested stronger statements. An independent AI reader compared the added Lean statements with the text. **No human and no journal has reviewed this work.**
+with the paper, rebuilt the proofs and tested stronger statements. An independent AI reader compared the added Lean statements with the text. **No human expert and no journal has reviewed this work.**
 
 ## Licence
 
