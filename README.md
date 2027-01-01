@@ -70,9 +70,7 @@ The first row also proves agreement of DWDivDW1 and DWDivDW2. The other
 rows concern DWDivDW2. Signed words use a common binary tick of arbitrary
 size. Lean proves the sign and binade reductions, existence of sufficiently
 fine power-of-two quotient grids and correctness for every such choice.
-The model specifies exact residuals and unrestricted exponents. No
-implementation, finite exponent range or complex-division consequence is
-verified here. The two papers give their own proofs, written by hand.
+The model specifies exact residuals and unrestricted exponents. It is an integer model of p-bit rounding written for this package. No formal link to an IEEE 754 or Flocq datatype is proved, so agreement with real floating point rests on reading `rn` and on the exact simulations in check.py. No implementation, finite exponent range or complex-division consequence is verified here. The two papers give their own proofs, written by hand.
 
 ## Reproduce
 
